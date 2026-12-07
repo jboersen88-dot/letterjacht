@@ -98,7 +98,7 @@ function schud(n){var a=[];for(var i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){var 
 function startScherm(){
   $("app").innerHTML='<h1>🔤 Letterjacht</h1><p class="sub">Geschiedenis 3 mavo · Boekje 1 (herhaling) + Boekje 2 H1 t/m H3</p>'+
   '<div class="card"><p>Jullie spelen met z\'n tweeën. Jullie krijgen een <b>geheime zin</b>: een vraag over de stof. Beantwoord vragen, haal codes bij de docent en verdien letters. Kunnen jullie de zin lezen? Typ hem in en beantwoord daarna de vraag uit de zin. De eerste 3 groepen winnen!</p>'+
-  '<p><b>Regels:</b> ⭐ een makkelijke vraag is een set (3 meerkeuzevragen, of een combinatievraag + een meerkeuzevraag): alles moet goed zijn. Die levert een klinker op · ⭐⭐ een open vraag kijkt de AI na. Die levert een belangrijke medeklinker op · een letter verschijnt overal in de zin waar hij staat · raad je de zin of het antwoord fout, dan moet je eerst weer een vraag goed hebben · na elke 3 goede vragen krijg je een bonus-pestkaart 😈.</p>'+
+  '<p><b>Regels:</b> ⭐ een makkelijke vraag is een set van 3 meerkeuzevragen: alle 3 goed = 1 punt. Dat levert een klinker op · ⭐⭐ een open vraag kijkt de AI na. Die levert een belangrijke medeklinker op · een letter verschijnt overal in de zin waar hij staat · raad je de zin of het antwoord fout, dan moet je eerst weer een vraag goed hebben · na elke 3 goede vragen krijg je een bonus-pestkaart 😈.</p>'+
   '<label for="n1">Voornaam 1</label><input id="n1" autocomplete="off" maxlength="25">'+
   '<label for="n2">Voornaam 2</label><input id="n2" autocomplete="off" maxlength="25">'+
   '<p id="startFout"></p><button class="prim" id="startBtn">Start het spel</button></div>';
@@ -124,7 +124,7 @@ function thuis(){
   '<div class="card"><h2 style="margin-top:0">Jullie geheime zin</h2><div id="zinVak"></div>'+
   '<p class="klein">Letters: '+(S.letters&&S.letters.length?esc(S.letters.join(" ")):"nog geen")+' · totaal goed: '+S.vragen+' ('+(S.mk||0)+' makkelijk, '+(S.mo||0)+' open)</p><div id="raadVak"></div></div>'+
   '<div class="card"><h2 style="margin-top:0">Kies jullie volgende vraag</h2><div class="kies">'+
-  '<button class="b-e" data-t="makkelijk"'+dis("makkelijk")+'><span style="font-size:30px">⭐</span>Makkelijke vraag<small>meerkeuze-set · een klinker</small></button>'+
+  '<button class="b-e" data-t="makkelijk"'+dis("makkelijk")+'><span style="font-size:30px">⭐</span>Makkelijke vraag<small>3 meerkeuzevragen · een klinker</small></button>'+
   '<button class="b-m" data-t="moeilijk"'+dis("moeilijk")+'><span style="font-size:30px">⭐⭐</span>Open vraag<small>AI kijkt na · een belangrijke medeklinker</small></button></div>'+
   '<p class="klein" style="margin-bottom:0">😈 Nog '+(3-S.vragen%3)+' goede '+(3-S.vragen%3===1?'vraag':'vragen')+' tot jullie volgende bonus-pestkaart.</p>'+
   (S.dubbel?'<p class="melding pest">Pestkaart actief: nog '+(S.dubbel+1)+' vragen goed voordat het scherm groen wordt.</p>':'')+
@@ -184,11 +184,10 @@ function nieuweVraag(t){
   var q;
   if(t==="moeilijk")q={i:kies(OPEN,"open")};
   else{
-    var aantal=Math.random()<0.5?3:1,mc=[];
+    var aantal=3,mc=[]; // makkelijk = altijd 3 meerkeuzevragen, alle 3 goed = 1 punt
     // Boekje 1 (herhaling) heeft veel meer meerkeuzevragen: per vraag 50/50 uit boekje 1 of boekje 2.
     for(var k=0;k<aantal;k++){var i=kies(MC,"mc",mc.concat(ANDER[Math.random()<0.5?"B1":"B2"]));mc.push(i);}
     q={mc:mc.map(function(i){return{i:i,ord:schud(4)};})};
-    if(aantal===1)q.comb={i:kies(COMB,"comb"),ord:schud(6)};
   }
   S.huidig={t:t,q:q,pog:0,fb:"",ant:"",keuze:{},fout:[],wachtTot:0};bewaar();vraagScherm();
 }
